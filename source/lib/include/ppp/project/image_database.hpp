@@ -5,9 +5,9 @@
 
 #include <QByteArray>
 
-#include <ppp/image.hpp>
 #include <ppp/util.hpp>
 
+#include <ppp/config_types.hpp>
 #include <ppp/project/card_info.hpp>
 
 #include <ppp/profile/profile.hpp>
@@ -19,9 +19,10 @@ struct ImageParameters
     Size m_CardSize{ 0_mm, 0_mm };
     Length m_FullBleedEdge{ 0_mm };
     std::string m_ColorCube{ "" };
-    Image::Rotation m_Rotation{ Image::Rotation::None };
+    Rotation m_Rotation{ Rotation::None };
     BleedType m_BleedType{ BleedType::Default };
     BadAspectRatioHandling m_BadAspectRatioHandling{ BadAspectRatioHandling::Default };
+    UncropMode m_UncropMode{ UncropMode::Default };
     bool m_WillWriteOutput{ true };
 };
 

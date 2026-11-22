@@ -139,6 +139,13 @@ GlobalOptionsWidget::GlobalOptionsWidget(GlobalOptionsViewModel* view_model)
     m_RenderToPng = new QCheckBox{ "&Render to Png" };
     m_RenderToPng->setToolTip("If checked, will render final document to a set of .png files instead of a .pdf file.");
 
+    const auto uncrop_mode{ new ComboBoxWithLabel{
+        "&Bleed Extension",
+        magic_enum::enum_names<UncropMode>(),
+        "Uncrop Mode" } };
+    m_UncropMode = uncrop_mode->GetWidget();
+    m_UncropMode->setToolTip("Determines how cards without bleed are extended.");
+
     auto image_format{ new ComboBoxWithLabel{
         "Image Compress&ion",
         magic_enum::enum_names<ImageCompression>(),
@@ -220,6 +227,7 @@ GlobalOptionsWidget::GlobalOptionsWidget(GlobalOptionsViewModel* view_model)
     layout->addWidget(display_columns);
     layout->addWidget(m_VersionOutput);
     layout->addWidget(m_RenderToPng);
+    layout->addWidget(uncrop_mode);
     layout->addWidget(image_format);
     layout->addWidget(jpg_quality);
     layout->addWidget(color_cube);
@@ -240,7 +248,7 @@ GlobalOptionsWidget::GlobalOptionsWidget(GlobalOptionsViewModel* view_model)
                      &QCheckBox::checkStateChanged,
                      &m_ViewModel,
                      &GlobalOptionsViewModel::ChangeAdvancedMode);
-    QObject::connect(base_unit->GetWidget(),
+    QObject::connect(m_BaseUnit,
                      &QComboBox::currentTextChanged,
                      &m_ViewModel,
                      &GlobalOptionsViewModel::ChangeBaseUnit);
@@ -261,6 +269,10 @@ GlobalOptionsWidget::GlobalOptionsWidget(GlobalOptionsViewModel* view_model)
                                                           ? PdfBackend::Png
                                                           : PdfBackend::PoDoFo);
                      });
+    QObject::connect(m_UncropMode,
+                     &QComboBox::currentTextChanged,
+                     &m_ViewModel,
+                     &GlobalOptionsViewModel::ChangeUncropMode);
     QObject::connect(m_ImageFormat,
                      &QComboBox::currentTextChanged,
                      &m_ViewModel,
@@ -324,6 +336,7 @@ GlobalOptionsWidget::GlobalOptionsWidget(GlobalOptionsViewModel* view_model)
     FORWARD_SIGNAL_FROM_VIEW_MODEL(SkipEmptyBacksidesChanged);
     FORWARD_SIGNAL_FROM_VIEW_MODEL(CheckVersionOnStartupChanged);
     FORWARD_SIGNAL_FROM_VIEW_MODEL(ToastTimeoutMSChanged);
+    FORWARD_SIGNAL_FROM_VIEW_MODEL(UncropModeChanged);
     FORWARD_SIGNAL_FROM_VIEW_MODEL(BasePreviewWidthChanged);
     FORWARD_SIGNAL_FROM_VIEW_MODEL(MaxDPIChanged);
     FORWARD_SIGNAL_FROM_VIEW_MODEL(CardOrderChanged);
@@ -396,6 +409,13 @@ void GlobalOptionsWidget::ToastTimeoutMSChanged(uint32_t toast_timeout_ms)
     m_ToastTimeout->blockSignals(true);
     m_ToastTimeout->setValue(toast_timeout_ms);
     m_ToastTimeout->blockSignals(false);
+}
+
+void GlobalOptionsWidget::UncropModeChanged(UncropMode uncrop_mode)
+{
+    m_UncropMode->blockSignals(true);
+    m_UncropMode->setCurrentText(ToQString(magic_enum::enum_name(uncrop_mode)));
+    m_UncropMode->blockSignals(false);
 }
 
 void GlobalOptionsWidget::BasePreviewWidthChanged(Pixel base_preview_width)

@@ -28,6 +28,8 @@ class GlobalOptionsViewModel : public QObject
     void CheckVersionOnStartupChanged(bool check_version);
     void ToastTimeoutMSChanged(uint32_t toast_timeout_ms);
 
+    void UncropModeChanged(UncropMode uncrop_mode);
+
     void BasePreviewWidthChanged(Pixel base_preview_width);
     void MaxDPIChanged(PixelDensity max_dpi);
 
@@ -64,6 +66,8 @@ class GlobalOptionsViewModel : public QObject
 
     void ChangeCheckVersionOnStartup(Qt::CheckState check_version);
     void ChangeToastTimeoutMS(double toast_timeout_ms);
+
+    void ChangeUncropMode(const QString& uncrop_mode);
 
     void ChangeBasePreviewWidth(double base_preview_width);
     void ChangeMaxDPI(double max_dpi);

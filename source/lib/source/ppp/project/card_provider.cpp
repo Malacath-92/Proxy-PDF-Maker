@@ -153,6 +153,14 @@ void CardProvider::BacksideExtraBleedChanged()
 {
     BleedChanged();
 }
+void CardProvider::UncropModeChanged()
+{
+    // Generate new crops and previews ...
+    for (const fs::path& image : ListFiles())
+    {
+        CardAdded(image, true, true);
+    }
+}
 void CardProvider::ColorCubeChanged()
 {
     // Generate new crops and previews ...

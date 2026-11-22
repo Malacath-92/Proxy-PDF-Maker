@@ -31,6 +31,8 @@ enum class UncropMode
     BlackBorder,
     BorderExtend,
     Transparent,
+
+    Default = Mirror,
 };
 
 enum class PdfBackend

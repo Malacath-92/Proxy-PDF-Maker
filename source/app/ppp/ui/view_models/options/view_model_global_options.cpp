@@ -88,6 +88,14 @@ void GlobalOptionsViewModel::ChangeToastTimeoutMS(double toast_timeout_ms)
     m_Cfg.SetToastTimeoutMS(static_cast<uint32_t>(toast_timeout_ms));
 }
 
+void GlobalOptionsViewModel::ChangeUncropMode(const QString& uncrop_mode)
+{
+    TRACY_AUTO_SCOPE();
+    m_Cfg.SetUncropMode(
+        magic_enum::enum_cast<UncropMode>(uncrop_mode.toStdString())
+            .value_or(UncropMode::Default));
+}
+
 void GlobalOptionsViewModel::ChangeBasePreviewWidth(double base_preview_width)
 {
     TRACY_AUTO_SCOPE();

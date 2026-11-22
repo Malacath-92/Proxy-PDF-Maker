@@ -22,7 +22,8 @@ bool operator!=(const ImageParameters& lhs, const ImageParameters& rhs)
            lhs.m_ColorCube != rhs.m_ColorCube ||
            lhs.m_Rotation != rhs.m_Rotation ||
            lhs.m_BleedType != rhs.m_BleedType ||
-           lhs.m_BadAspectRatioHandling != rhs.m_BadAspectRatioHandling;
+           lhs.m_BadAspectRatioHandling != rhs.m_BadAspectRatioHandling ||
+           lhs.m_UncropMode != rhs.m_UncropMode;
 }
 
 // NOLINTNEXTLINE
@@ -62,6 +63,11 @@ void from_json(const nlohmann::json& json, ImageDataBaseEntry& entry)
         entry.m_Params.m_BadAspectRatioHandling = magic_enum::enum_cast<BadAspectRatioHandling>(json["ratio_handling"].get_ref<const std::string&>())
                                                       .value_or(BadAspectRatioHandling::Default);
     }
+    if (json.contains("uncrop_mode"))
+    {
+        entry.m_Params.m_UncropMode = magic_enum::enum_cast<UncropMode>(json["uncrop_mode"].get_ref<const std::string&>())
+                                          .value_or(UncropMode::Default);
+    }
 }
 
 // NOLINTNEXTLINE
@@ -92,6 +98,7 @@ void to_json(nlohmann::json& json, const ImageDataBaseEntry& entry)
     json["rotation"] = magic_enum::enum_name(entry.m_Params.m_Rotation);
     json["bleed_type"] = magic_enum::enum_name(entry.m_Params.m_BleedType);
     json["ratio_handling"] = magic_enum::enum_name(entry.m_Params.m_BadAspectRatioHandling);
+    json["uncrop_mode"] = magic_enum::enum_name(entry.m_Params.m_UncropMode);
 }
 
 ImageDataBase ImageDataBase::FromFile(const fs::path& path)

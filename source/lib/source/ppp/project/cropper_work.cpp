@@ -217,6 +217,35 @@ bool CropperWork::EnterRun()
     return true;
 }
 
+bool CropperWork::ImageHasBleed(const fs::path& image_path,
+                                Rotation rotation,
+                                float card_with_full_bleed_aspect_ratio,
+                                float card_aspect_ratio,
+                                BleedType forced_type)
+{
+    switch (forced_type)
+    {
+    case BleedType::Infer:
+    {
+        const auto source_image_meta{ Image::ReadMetaData(image_path).Rotate(rotation) };
+
+        const auto image_aspect_ratio{ source_image_meta.AspectRatio() };
+        const auto with_bleed_diff{
+            std::abs(image_aspect_ratio - card_with_full_bleed_aspect_ratio)
+        };
+        const auto without_bleed_diff{
+            std::abs(image_aspect_ratio - card_aspect_ratio)
+        };
+        return with_bleed_diff < without_bleed_diff;
+    }
+    case BleedType::FullBleed:
+        return true;
+    case BleedType::NoBleed:
+        return false;
+    }
+    std::unreachable();
+}
+
 CropperCropWork::CropperCropWork(
     std::atomic_uint32_t& alive_cropper_work,
     std::atomic_uint32_t& running_crop_work,
@@ -290,7 +319,7 @@ void CropperCropWork::run()
         const bool do_color_correction{ color_cube_name != "None" };
         const cv::Mat* color_cube{ do_color_correction ? m_GetColorCube(color_cube_name) : nullptr };
 
-        ImageParameters image_params{
+        const ImageParameters image_params{
             .m_DPI{ max_density },
             .m_CardSize{ card_size },
             .m_FullBleedEdge{ full_bleed_edge },
@@ -342,38 +371,29 @@ void CropperCropWork::run()
         };
 
         LazyReadImage source_image{ input_file, m_Rotation };
-        const auto source_image_meta{ Image::ReadMetaData(input_file).Rotate(m_Rotation) };
-
-        const auto image_aspect_ratio{ source_image_meta.AspectRatio() };
-        const auto with_bleed_diff{
-            std::abs(image_aspect_ratio - card_with_full_bleed_aspect_ratio)
-        };
-        const auto without_bleed_diff{
-            std::abs(image_aspect_ratio - card_aspect_ratio)
-        };
-        const bool image_has_bleed{
-            [this, with_bleed_diff, without_bleed_diff]()
-            {
-                switch (m_BleedType)
-                {
-                case BleedType::Infer:
-                    return with_bleed_diff < without_bleed_diff;
-                case BleedType::FullBleed:
-                    return true;
-                case BleedType::NoBleed:
-                    return false;
-                }
-                std::unreachable();
-            }()
-        };
+        const bool image_has_bleed{ ImageHasBleed(input_file,
+                                                  m_Rotation,
+                                                  card_with_full_bleed_aspect_ratio,
+                                                  card_aspect_ratio,
+                                                  m_BleedType) };
         const bool image_is_precropped{ !image_has_bleed };
 
         if (image_is_precropped)
         {
             const auto uncropped_file_path{ uncrop_dir / m_CardName };
 
+            const ImageParameters uncrop_image_params{
+                .m_DPI{ image_params.m_DPI },
+                .m_CardSize{ image_params.m_CardSize },
+                .m_FullBleedEdge{ image_params.m_FullBleedEdge },
+                .m_Rotation = image_params.m_Rotation,
+                .m_BleedType = image_params.m_BleedType,
+                .m_BadAspectRatioHandling = image_params.m_BadAspectRatioHandling,
+                .m_UncropMode = m_Cfg.m_UncropMode,
+            };
+
             QByteArray uncrop_input_file_hash{
-                m_ImageDB.TestEntry(uncropped_file_path, input_file, image_params)
+                m_ImageDB.TestEntry(uncropped_file_path, input_file, uncrop_image_params)
             };
 
             // empty hash indicates that the source has not changed
@@ -548,22 +568,30 @@ void CropperPreviewWork::run()
 
         const fs::path output_file{ fs::path{ input_file }.replace_extension(".prev") };
 
-        // Fake image parameters
-        ImageParameters image_params{
-            .m_Width{ preview_width },
-            .m_CardSize{ card_size },
-            .m_FullBleedEdge{ full_bleed_edge },
-            .m_ColorCube{ color_cube_name },
-            .m_Rotation = m_Rotation,
-            .m_BleedType = m_BleedType,
-            .m_BadAspectRatioHandling = m_BadAspectRatioHandling,
-            .m_WillWriteOutput = false,
-        };
-
         {
             // ... and generate Preview ...
             if (fs::exists(input_file))
             {
+                const bool image_has_bleed{ ImageHasBleed(input_file,
+                                                          m_Rotation,
+                                                          card_with_full_bleed_aspect_ratio,
+                                                          card_aspect_ratio,
+                                                          m_BleedType) };
+
+                // Fake image parameters
+                const ImageParameters image_params{
+                    .m_Width{ preview_width },
+                    .m_CardSize{ card_size },
+                    .m_FullBleedEdge{ full_bleed_edge },
+                    .m_ColorCube{ color_cube_name },
+                    .m_Rotation = m_Rotation,
+                    .m_BleedType = m_BleedType,
+                    .m_BadAspectRatioHandling = m_BadAspectRatioHandling,
+                    .m_UncropMode = image_has_bleed ? UncropMode::Default
+                                                    : m_Cfg.m_UncropMode,
+                    .m_WillWriteOutput = false,
+                };
+
                 QByteArray input_file_hash{
                     m_ImageDB.TestEntry(output_file, input_file, image_params)
                 };
@@ -600,27 +628,6 @@ void CropperPreviewWork::run()
                 };
 
                 const auto image_aspect_ratio{ source_image.AspectRatio() };
-                const auto with_bleed_diff{
-                    std::abs(image_aspect_ratio - card_with_full_bleed_aspect_ratio)
-                };
-                const auto without_bleed_diff{
-                    std::abs(image_aspect_ratio - card_aspect_ratio)
-                };
-                const bool image_has_bleed{
-                    [this, with_bleed_diff, without_bleed_diff]()
-                    {
-                        switch (m_BleedType)
-                        {
-                        case BleedType::Infer:
-                            return with_bleed_diff < without_bleed_diff;
-                        case BleedType::FullBleed:
-                            return true;
-                        case BleedType::NoBleed:
-                            return false;
-                        }
-                        std::unreachable();
-                    }()
-                };
 
                 const bool bad_rotation{
                     std::abs(image_aspect_ratio - 1.0f / card_aspect_ratio) < c_BadRotationTolerance ||
@@ -637,6 +644,9 @@ void CropperPreviewWork::run()
                             .Resize(uncropped_size)
                     };
 
+                    const auto with_bleed_diff{
+                        std::abs(image_aspect_ratio - card_with_full_bleed_aspect_ratio)
+                    };
                     const bool bad_aspect_ratio{
                         with_bleed_diff > c_BadAspectRatioTolerance
                     };
@@ -669,6 +679,9 @@ void CropperPreviewWork::run()
                             .Resize(cropped_size)
                     };
 
+                    const auto without_bleed_diff{
+                        std::abs(image_aspect_ratio - card_aspect_ratio)
+                    };
                     const bool bad_aspect_ratio{
                         without_bleed_diff > c_BadAspectRatioTolerance
                     };

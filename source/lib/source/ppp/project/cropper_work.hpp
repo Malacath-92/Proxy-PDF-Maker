@@ -49,6 +49,12 @@ class CropperWork : public QObject, public QRunnable
   protected:
     bool EnterRun();
 
+    static bool ImageHasBleed(const fs::path& image_path,
+                              Rotation rotation,
+                              float card_with_full_bleed_aspect_ratio,
+                              float card_aspect_ratio,
+                              BleedType forced_type);
+
     std::atomic_uint32_t& m_AliveCropperWork;
 
     int m_Priorty{ 0 };

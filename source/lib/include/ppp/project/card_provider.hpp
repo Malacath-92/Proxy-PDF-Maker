@@ -23,6 +23,7 @@ class CardProvider : public QObject, public efsw::FileWatchListener
     void CardSizeChanged();
     void BleedChanged();
     void BacksideExtraBleedChanged();
+    void UncropModeChanged();
     void ColorCubeChanged();
     void BasePreviewWidthChanged();
     void NoCropModeChanged();

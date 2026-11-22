@@ -23,7 +23,7 @@ struct ConfigData
     bool m_CheckVersionOnStartup{ true };
     uint32_t m_ToastTimeoutMS{ 8000 };
 
-    UncropMode m_UncropMode{ UncropMode::Mirror };
+    UncropMode m_UncropMode{ UncropMode::Default };
 
     Pixel m_BasePreviewWidth{ 512_pix };
     PixelDensity m_MaxDPI{ 1200_dpi };
@@ -187,6 +187,8 @@ class Config
     void SetCheckVersionOnStartup(bool check_version);
     void SetToastTimeoutMS(uint32_t toast_timeout_ms);
 
+    void SetUncropMode(UncropMode uncrop_mode);
+
     void SetBasePreviewWidth(Pixel base_preview_width);
     void SetMaxDPI(PixelDensity max_dpi);
 
@@ -226,6 +228,8 @@ class Config
 
     void CheckVersionOnStartupChanged(bool check_version);
     void ToastTimeoutMSChanged(uint32_t toast_timeout_ms);
+
+    void UncropModeChanged(UncropMode uncrop_mode);
 
     void BasePreviewWidthChanged(Pixel base_preview_width);
     void MaxDPIChanged(PixelDensity max_dpi);

@@ -29,6 +29,8 @@ class GlobalOptionsWidget : public QWidget
     void CheckVersionOnStartupChanged(bool check_version);
     void ToastTimeoutMSChanged(uint32_t toast_timeout_ms);
 
+    void UncropModeChanged(UncropMode uncrop_mode);
+
     void BasePreviewWidthChanged(Pixel base_preview_width);
     void MaxDPIChanged(PixelDensity max_dpi);
 
@@ -90,4 +92,6 @@ class GlobalOptionsWidget : public QWidget
 
     QCheckBox* m_CheckVersion{ nullptr };
     QDoubleSpinBox* m_ToastTimeout{ nullptr };
+
+    QComboBox* m_UncropMode{ nullptr };
 };

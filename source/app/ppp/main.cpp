@@ -612,6 +612,7 @@ int main(int argc, char** argv)
         FORWARD_SIGNAL_FROM_CONFIG(NoCropModeChanged);
         FORWARD_SIGNAL_FROM_CONFIG(CheckVersionOnStartupChanged);
         FORWARD_SIGNAL_FROM_CONFIG(ToastTimeoutMSChanged);
+        FORWARD_SIGNAL_FROM_CONFIG(UncropModeChanged);
         FORWARD_SIGNAL_FROM_CONFIG(BasePreviewWidthChanged);
         FORWARD_SIGNAL_FROM_CONFIG(MaxDPIChanged);
         FORWARD_SIGNAL_FROM_CONFIG(CardOrderChanged);
@@ -663,6 +664,7 @@ int main(int argc, char** argv)
         QObject::connect(&project, &Project::BleedEdgeChanged, &card_provider, &CardProvider::BleedChanged);
         QObject::connect(&project, &Project::EnvelopeBleedEdgeChanged, &card_provider, &CardProvider::BleedChanged);
         QObject::connect(&project, &Project::BacksideExtraBleedEdgeChanged, &card_provider, &CardProvider::BacksideExtraBleedChanged);
+        QObject::connect(&config, &Config::UncropModeChanged, &card_provider, &CardProvider::UncropModeChanged);
         QObject::connect(&config, &Config::ColorCubeChanged, &card_provider, &CardProvider::ColorCubeChanged);
         QObject::connect(&config, &Config::BasePreviewWidthChanged, &card_provider, &CardProvider::BasePreviewWidthChanged);
         QObject::connect(&config, &Config::NoCropModeChanged, &card_provider, &CardProvider::NoCropModeChanged);

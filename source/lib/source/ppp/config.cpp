@@ -240,12 +240,12 @@ void Config::Load(const fs::path& config_path,
                 const auto fancy_uncrop{ settings.value("Fancy.Uncrop.Mode") };
                 if (fancy_uncrop.isValid() && fancy_uncrop.toBool())
                 {
-                    m_UncropMode = UncropMode::Mirror;
+                    m_UncropMode = UncropMode::Default;
                 }
                 else
                 {
                     m_UncropMode = magic_enum::enum_cast<UncropMode>(settings.value("Uncrop.Mode", "Mirror").toString().toStdString())
-                                       .value_or(UncropMode::Mirror);
+                                       .value_or(UncropMode::Default);
                 }
             }
 
@@ -649,6 +649,15 @@ void Config::SetToastTimeoutMS(uint32_t toast_timeout_ms)
     {
         m_ToastTimeoutMS = toast_timeout_ms;
         ToastTimeoutMSChanged(toast_timeout_ms);
+    }
+}
+
+void Config::SetUncropMode(UncropMode uncrop_mode)
+{
+    if (m_UncropMode != uncrop_mode)
+    {
+        m_UncropMode = uncrop_mode;
+        UncropModeChanged(uncrop_mode);
     }
 }
 
