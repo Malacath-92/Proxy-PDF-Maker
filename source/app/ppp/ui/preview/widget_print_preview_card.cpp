@@ -88,49 +88,15 @@ void PrintPreviewCardImage::dragLeaveEvent(QDragLeaveEvent* event)
     OnLeave();
 }
 
-void PrintPreviewCardImage::paintEvent(QPaintEvent* event)
+void PrintPreviewCardImage::resizeEvent(QResizeEvent* event)
 {
     if (m_ClipRect.has_value())
     {
-        const auto clipped_rect{ event->rect().intersected(GetClippedRect()) };
-        const auto scaled_pixmap{
-            [this]()
-            {
-                const auto unscaled_pixmap{ pixmap() };
-                const auto pdpr{ unscaled_pixmap.devicePixelRatio() };
-                const auto dpr{ devicePixelRatio() };
-                const bool scaled_contents{ hasScaledContents() };
-                if (scaled_contents || dpr != pdpr)
-                {
-                    const auto scaled_size{
-                        scaled_contents ? (contentsRect().size() * dpr)
-                                        : (unscaled_pixmap.size() * (dpr / pdpr))
-                    };
-                    if (!m_ScaledPixmap.has_value() || m_ScaledPixmap.value().size() != scaled_size)
-                    {
-                        m_ScaledPixmap = unscaled_pixmap.scaled(scaled_size,
-                                                                Qt::IgnoreAspectRatio,
-                                                                Qt::SmoothTransformation);
-                        m_ScaledPixmap.value().setDevicePixelRatio(dpr);
-                    }
-                    return m_ScaledPixmap.value();
-                }
-                else
-                {
-                    return pixmap();
-                }
-            }()
-        };
+        const auto clipped_rect{ GetClippedRect() };
+        setMask(clipped_rect);
+    }
 
-        QPainter painter{ this };
-        painter.setClipRect(clipped_rect);
-        painter.drawPixmap(QPoint{ 0, 0 }, scaled_pixmap);
-        painter.end();
-    }
-    else
-    {
-        CardImage::paintEvent(event);
-    }
+    CardImage::resizeEvent(event);
 }
 
 QRect PrintPreviewCardImage::GetClippedRect() const

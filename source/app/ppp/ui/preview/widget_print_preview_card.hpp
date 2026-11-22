@@ -29,7 +29,7 @@ class PrintPreviewCardImage : public CardImage
     virtual void leaveEvent(QEvent* event) override;
     virtual void dragLeaveEvent(QDragLeaveEvent* event) override;
 
-    virtual void paintEvent(QPaintEvent* event) override;
+    virtual void resizeEvent(QResizeEvent* event) override;
 
   signals:
     void DragStarted();
@@ -48,7 +48,6 @@ class PrintPreviewCardImage : public CardImage
     QWidget* m_Companion{ nullptr };
 
     std::optional<ClipRect> m_ClipRect{ std::nullopt };
-    std::optional<QPixmap> m_ScaledPixmap;
 
     Size m_WidgetSize;
 };
