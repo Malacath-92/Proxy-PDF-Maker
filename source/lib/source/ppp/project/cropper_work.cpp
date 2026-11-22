@@ -319,6 +319,12 @@ void CropperCropWork::run()
         const bool do_color_correction{ color_cube_name != "None" };
         const cv::Mat* color_cube{ do_color_correction ? m_GetColorCube(color_cube_name) : nullptr };
 
+        const bool image_has_bleed{ ImageHasBleed(input_file,
+                                                  m_Rotation,
+                                                  card_with_full_bleed_aspect_ratio,
+                                                  card_aspect_ratio,
+                                                  m_BleedType) };
+
         const ImageParameters image_params{
             .m_DPI{ max_density },
             .m_CardSize{ card_size },
@@ -327,6 +333,8 @@ void CropperCropWork::run()
             .m_Rotation = m_Rotation,
             .m_BleedType = m_BleedType,
             .m_BadAspectRatioHandling = m_BadAspectRatioHandling,
+            .m_UncropMode = image_has_bleed ? UncropMode::Default
+                                            : m_Cfg.m_UncropMode,
         };
 
         QByteArray input_file_hash{
@@ -371,29 +379,14 @@ void CropperCropWork::run()
         };
 
         LazyReadImage source_image{ input_file, m_Rotation };
-        const bool image_has_bleed{ ImageHasBleed(input_file,
-                                                  m_Rotation,
-                                                  card_with_full_bleed_aspect_ratio,
-                                                  card_aspect_ratio,
-                                                  m_BleedType) };
         const bool image_is_precropped{ !image_has_bleed };
 
         if (image_is_precropped)
         {
             const auto uncropped_file_path{ uncrop_dir / m_CardName };
 
-            const ImageParameters uncrop_image_params{
-                .m_DPI{ image_params.m_DPI },
-                .m_CardSize{ image_params.m_CardSize },
-                .m_FullBleedEdge{ image_params.m_FullBleedEdge },
-                .m_Rotation = image_params.m_Rotation,
-                .m_BleedType = image_params.m_BleedType,
-                .m_BadAspectRatioHandling = image_params.m_BadAspectRatioHandling,
-                .m_UncropMode = m_Cfg.m_UncropMode,
-            };
-
             QByteArray uncrop_input_file_hash{
-                m_ImageDB.TestEntry(uncropped_file_path, input_file, uncrop_image_params)
+                m_ImageDB.TestEntry(uncropped_file_path, input_file, image_params)
             };
 
             // empty hash indicates that the source has not changed
