@@ -558,6 +558,10 @@ Image Image::AddBlackBorder(Pixel left, Pixel top, Pixel right, Pixel bottom) co
 {
     TRACY_AUTO_SCOPE();
 
+    const auto border_color{ m_Impl.channels() == 4
+                                 ? cv::Scalar(0, 0, 0, 255)
+                                 : cv::Scalar(0, 0, 0) };
+
     Image img{};
     cv::copyMakeBorder(m_Impl,
                        img.m_Impl,
@@ -566,7 +570,7 @@ Image Image::AddBlackBorder(Pixel left, Pixel top, Pixel right, Pixel bottom) co
                        static_cast<int>(left.value),
                        static_cast<int>(right.value),
                        cv::BORDER_CONSTANT,
-                       0xFFFFFFFF);
+                       border_color);
     return img;
 }
 
@@ -614,7 +618,7 @@ Image Image::AddTransparentBorder(Pixel left, Pixel top, Pixel right, Pixel bott
                        static_cast<int>(left.value),
                        static_cast<int>(right.value),
                        cv::BORDER_CONSTANT,
-                       0xFFFFFF00);
+                       cv::Scalar(0, 0, 0, 0));
     return img;
 }
 
