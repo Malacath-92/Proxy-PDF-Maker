@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.3] - 2026-11-22
+
+### Added
+- New "Bleed Extension" option that determines how cards that are missing a bleed edge are extended.
+
+### Fixed
+- Separate backside pdf is output to the same folder as the frontside pdf now.
+
 ## [2.2.2] - 2026-11-11
 
 ### Fixed
