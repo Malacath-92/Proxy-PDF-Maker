@@ -831,11 +831,9 @@ PdfResults GeneratePdf(const Project& project, const Config& config, const fs::p
     }
 
     auto frontside_pdf_full_path{ frontside_pdf->Write(frontside_pdf_path, config.m_VersionOutput) };
-
-    const auto actual_backside_pdf_path{ frontside_pdf_full_path.stem().string() + "_backside" };
     auto backside_pdf_full_path{
         backside_pdf != frontside_pdf.get() && backside_pdf != nullptr
-            ? std::optional{ backside_pdf->Write(actual_backside_pdf_path, false) }
+            ? std::optional{ backside_pdf->Write(backside_pdf_path, false) }
             : std::nullopt
     };
 
